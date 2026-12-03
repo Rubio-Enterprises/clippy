@@ -4,5 +4,24 @@
   "forkProcessing": "enabled",
   "devcontainer": {
     "managerFilePatterns": ["/(^|/)\\.devcontainer/devcontainer\\.json$/"]
-  }
+  },
+  "packageRules": [
+    {
+      "description": "Hold Bubble Tea 2 and Lip Gloss 2 until upstream clippy moves to them. This fork follows neilberkman/clippy through merge-mode upstream syncs, and upstream is on bubbletea v1.3.10 and lipgloss v1.1.0 (https://github.com/neilberkman/clippy/blob/508d30d271c5214baee625e3dc2284af995878d0/go.mod#L6-L7); taking v2 here would put a rewrite of upstream's picker in the fork's diff. Remove this rule when an upstream sync brings v2.",
+      "matchDatasources": ["go"],
+      "matchPackageNames": [
+        "github.com/charmbracelet/bubbletea",
+        "github.com/charmbracelet/lipgloss"
+      ],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Hold goldmark v2: its author calls v2 early-stage and points users whose extensions lack v2 support to v1 (https://github.com/yuin/goldmark/blob/v2/README.md#v2-status), and v1 still gets releases (https://github.com/yuin/goldmark/releases/tag/v1.8.7). v2 is a redesign of the AST that pkg/transform walks, and upstream clippy is on v1 too (https://github.com/neilberkman/clippy/blob/508d30d271c5214baee625e3dc2284af995878d0/go.mod#L14). Remove this rule when upstream moves to v2 or v1 stops getting fixes.",
+      "matchDatasources": ["go"],
+      "matchPackageNames": ["github.com/yuin/goldmark"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ]
 }
