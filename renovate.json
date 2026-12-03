@@ -1,0 +1,8 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>Rubio-Enterprises/.github"],
+  "forkProcessing": "enabled",
+  "devcontainer": {
+    "managerFilePatterns": ["/(^|/)\\.devcontainer/devcontainer\\.json$/"]
+  }
+}

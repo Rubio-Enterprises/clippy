@@ -33,7 +33,6 @@ vendor/
 .DS_Store
 Thumbs.db
 
-
 # Environment variables
 .env
 .env.local
@@ -84,3 +83,30 @@ cmd/clippy/*.txt
 mcp-publisher
 mcp-registry-temp/
 dist/
+
+.DS_Store
+.envrc.local
+*.log
+node_modules/
+dist/
+build/
+coverage/
+reports/
+
+# .claude/: track the shared settings, hooks, commands and agents; ignore local state.
+!.claude/
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
+!.claude/commands/
+!.claude/agents/
+
+# Per-stack
+vendor/
+*.exe
+*.test
+*.out
+.standards/
+lefthook-local.yml
+.venv/
+/.mise/

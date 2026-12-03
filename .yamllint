@@ -1,0 +1,6 @@
+# yamllint settings: the shared floor from @rubio-enterprises/standards plus this repository's
+# ignores (.yamllint-ignore). The shared ignore file comes first: an ignore list here replaces it.
+extends: /opt/standards/config/yamllint.yml
+ignore-from-file:
+  - /opt/standards/config/yamllint-ignore
+  - .yamllint-ignore

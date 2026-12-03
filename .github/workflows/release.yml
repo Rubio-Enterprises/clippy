@@ -1,117 +1,17 @@
-name: Release
+name: Bump Homebrew Formula
 
-on:
+"on":
   push:
-    tags:
-      - 'v*'
-  workflow_dispatch:
-    inputs:
-      version:
-        description: 'Existing release version to (re)publish to the MCP registry, e.g. 1.8.0'
-        required: true
+    tags: ["v*-strubio.*"]
 
 permissions:
-  contents: write
-  packages: write
+  contents: read
 
 jobs:
-  test:
-    if: github.event_name == 'push'
-    runs-on: macos-15
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Set up Go
-        uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
-
-      - name: Cache Go modules
-        uses: actions/cache@v6
-        with:
-          path: ~/go/pkg/mod
-          key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            ${{ runner.os }}-go-
-
-      - name: Run tests
-        run: |
-          # Run tests sequentially to avoid clipboard conflicts
-          go test -v -p 1 ./...
-
-      - name: Install golangci-lint
-        # Built from source: binaries must be built with a Go at least as new
-        # as go.mod's, and install.sh misreads the checksums of recent
-        # releases, which also list SBOM files.
-        run: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
-
-      - name: Run linter
-        run: golangci-lint run --timeout=5m
-
-  release:
-    if: github.event_name == 'push'
-    needs: test
-    runs-on: macos-15
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Set up Go
-        uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
-
-      # The release body is this version's CHANGELOG.md section between the
-      # header and footer in .goreleaser.yml. A missing entry fails here,
-      # before anything is published.
-      - name: Extract release notes
-        run: ./scripts/release-notes.sh "$GITHUB_REF_NAME" > "$RUNNER_TEMP/release-notes.md"
-
-      - name: Run GoReleaser
-        uses: goreleaser/goreleaser-action@v7
-        with:
-          distribution: goreleaser
-          version: v2.20.1
-          args: release --clean --release-notes=${{ runner.temp }}/release-notes.md
-        env:
-          GITHUB_TOKEN: ${{ secrets.GORELEASER_TOKEN }}
-
-  publish-mcp-registry:
-    # Runs after a tag release, or standalone via workflow_dispatch to
-    # (re)publish an existing release to the MCP registry
-    needs: release
-    if: always() && (github.event_name == 'workflow_dispatch' || needs.release.result == 'success')
-    runs-on: ubuntu-latest
-    permissions:
-      id-token: write # OIDC auth for the io.github.neilberkman namespace
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Install mcp-publisher
-        run: |
-          curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
-
-      - name: Generate server.json
-        run: |
-          VERSION="${{ github.event.inputs.version }}"
-          [ -z "$VERSION" ] && VERSION="${GITHUB_REF_NAME#v}"
-          URL="https://github.com/neilberkman/clippy/releases/download/v${VERSION}/clippy_${VERSION}.mcpb"
-          curl -sSLf "$URL" -o clippy.mcpb
-          SHA=$(openssl dgst -sha256 -r clippy.mcpb | cut -d' ' -f1)
-          # Overwrites the checked-out server.json (embedded app metadata)
-          # in the runner workspace only; mcp-publisher reads ./server.json
-          ./scripts/gen-server-json.sh "$VERSION" "$SHA" > server.json
-          cat server.json
-
-      - name: Login to MCP registry (OIDC)
-        run: ./mcp-publisher login github-oidc
-
-      - name: Publish to MCP registry
-        run: ./mcp-publisher publish
+  bump:
+    uses: Rubio-Enterprises/.github/.github/workflows/bump-brew.yml@427623d6179953834b50c1663facac001aed0700 # v4
+    with:
+      formula-name: clippy
+    secrets:
+      TAP_PUSH_APP_ID: ${{ secrets.TAP_PUSH_APP_ID }}
+      TAP_PUSH_APP_PRIVATE_KEY: ${{ secrets.TAP_PUSH_APP_PRIVATE_KEY }}
