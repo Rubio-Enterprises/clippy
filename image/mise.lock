@@ -71,14 +71,14 @@ url = "https://github.com/gotestyourself/gotestsum/releases/download/v1.13.0/got
 url_api = "https://api.github.com/repos/gotestyourself/gotestsum/releases/assets/291996838"
 
 [[tools."aqua:jdx/mise"]]
-version = "2026.12.3"
+version = "2026.12.4"
 backend = "aqua:jdx/mise"
-specifiers = ["2026.12.3"]
+specifiers = ["2026.12.4"]
 
 [tools."aqua:jdx/mise"."platforms.macos-arm64"]
-checksum = "sha256:133fb88f530eb3a3e2a7637f5a568c7ea5b683c7a49f391be39fcb8f4b3e98c7"
-url = "https://github.com/jdx/mise/releases/download/v2026.12.3/mise-v2026.12.3-macos-arm64.tar.gz"
-url_api = "https://api.github.com/repos/jdx/mise/releases/assets/831889406"
+checksum = "sha256:d2bd2ce93a69419d4e7ef6221549e5da7cde8ccb1a3d77dcef752250a9283b64"
+url = "https://github.com/jdx/mise/releases/download/v2026.12.4/mise-v2026.12.4-macos-arm64.tar.gz"
+url_api = "https://api.github.com/repos/jdx/mise/releases/assets/840558216"
 provenance = "minisign"
 
 [[tools."aqua:mikefarah/yq"]]
